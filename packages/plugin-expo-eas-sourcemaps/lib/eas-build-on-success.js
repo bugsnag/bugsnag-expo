@@ -9,8 +9,14 @@ const PROJECT_ROOT = process.cwd()
 if (process.env.EAS_BUILD_PLATFORM !== 'android') {
   console.log('Skipping Android source map upload: Android build not detected')
   exit(0)
-} else if (process.env.EAS_BUILD_PROFILE === 'development') {
-  console.log('Skipping Android source map upload: Development build detected')
+}
+
+// Development builds are skipped by default. Set BUGSNAG_UPLOAD_DEVELOPMENT_BUILDS=true to upload them.
+const isDevelopmentBuild = process.env.EAS_BUILD_PROFILE === 'development'
+const uploadDevelopmentBuilds = process.env.BUGSNAG_UPLOAD_DEVELOPMENT_BUILDS === 'true'
+
+if (isDevelopmentBuild && !uploadDevelopmentBuilds) {
+  console.log('Skipping Android source map upload: Development build detected (set BUGSNAG_UPLOAD_DEVELOPMENT_BUILDS=true to upload)')
   exit(0)
 }
 
@@ -29,12 +35,20 @@ const uploadSourceMaps = async () => {
     exit(1)
   }
 
+  // getConfig evaluates app.config.js, so a version set dynamically (e.g. from environment variables)
+  // is resolved here and matches the version the build was given
+  const options = {
+    apiKey: apiKey,
+    projectRoot: PROJECT_ROOT
+  }
+
+  const appVersion = appConfig?.exp?.version
+  if (appVersion) options.versionName = appVersion
+  if (isDevelopmentBuild) options.dev = true
+
   console.log('Uploading Android source map to Bugsnag...')
   await BugsnagCLI.Upload.ReactNative.Android(
-    {
-      apiKey: apiKey,
-      projectRoot: PROJECT_ROOT
-    }
+    options
     , PROJECT_ROOT
   ).then(() => {
     console.log('Successfully uploaded Android source map to Bugsnag')
