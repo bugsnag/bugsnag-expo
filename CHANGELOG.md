@@ -1,5 +1,15 @@
 # Changelog
 
+## TBD
+
+### Fixed
+
+- (plugin-expo-eas-sourcemaps) Android source map uploads now pass the app version from the resolved app config, so versions set dynamically (for example from environment variables) match the build
+- (plugin-expo-eas-sourcemaps) Android development builds can now be uploaded by setting `BUGSNAG_UPLOAD_DEVELOPMENT_BUILDS=true`; they are still skipped by default
+- (plugin-expo-eas-sourcemaps) iOS uploads now read the app version from the Xcode build settings first, falling back to the built `Info.plist`, which fixes incorrect versions in projects with app extensions
+- (plugin-expo-eas-sourcemaps) iOS uploads now look for the source map in several locations and skip the upload with a warning, instead of failing the build, when it cannot be found
+- (plugin-expo-eas-sourcemaps) The iOS upload script now explains how to provide the API key when it is missing
+
 ## [58.0.1] - 2026-11-12
 
 ### Fixed
