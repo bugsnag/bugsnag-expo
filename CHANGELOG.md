@@ -1,15 +1,18 @@
 # Changelog
 
-## TBD
+## [58.1.0] - 2026-12-17
+
+### Added
+
+- (plugin-expo-eas-sourcemaps) Allow uploading Android development builds with `BUGSNAG_UPLOAD_DEVELOPMENT_BUILDS=true` [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
 
 ### Fixed
 
-- (plugin-expo-eas-sourcemaps) Android source map uploads now pass the app version from the resolved app config, so versions set dynamically (for example from environment variables) match the build
-- (plugin-expo-eas-sourcemaps) Android development builds can now be uploaded by setting `BUGSNAG_UPLOAD_DEVELOPMENT_BUILDS=true`; they are still skipped by default
-- (plugin-expo-eas-sourcemaps) iOS uploads now read the app version from the Xcode build settings first, falling back to the built `Info.plist`, which fixes incorrect versions in projects with app extensions
-- (plugin-expo-eas-sourcemaps) iOS uploads now look for the source map in several locations and skip the upload with a warning, instead of failing the build, when it cannot be found
-- (plugin-expo-eas-sourcemaps) The iOS upload script now explains how to provide the API key when it is missing
-- (plugin-expo-eas-sourcemaps) Update the `@expo/config` peer dependency to `^58.0.0` so it matches Expo SDK 58 and no longer conflicts with it during install
+- (plugin-expo-eas-sourcemaps) Use the app config version for Android source map uploads, so dynamic versions match the build [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
+- (plugin-expo-eas-sourcemaps) Read the iOS version from Xcode build settings first, fixing projects with app extensions [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
+- (plugin-expo-eas-sourcemaps) Search several locations for the iOS source map and skip with a warning if it is missing [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
+- (plugin-expo-eas-sourcemaps) Explain how to provide the API key when it is missing on iOS [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
+- (plugin-expo-eas-sourcemaps) Update the `@expo/config` peer dependency to `^58.0.0` [#305](https://github.com/bugsnag/bugsnag-expo/pull/305)
 
 ## [58.0.1] - 2026-11-12
 
