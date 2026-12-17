@@ -1,5 +1,19 @@
 # Changelog
 
+## [58.1.0] - 2026-12-17
+
+### Added
+
+- (plugin-expo-eas-sourcemaps) You can now upload source maps for Android development builds on EAS. Set `BUGSNAG_UPLOAD_DEVELOPMENT_BUILDS=true` in the build; development builds are still skipped by default [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
+
+### Fixed
+
+- (plugin-expo-eas-sourcemaps) Android source maps are now uploaded with the correct app version when the version is set dynamically [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
+- (plugin-expo-eas-sourcemaps) iOS source maps are now uploaded with the correct app version in projects that use app extensions [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
+- (plugin-expo-eas-sourcemaps) The iOS upload now looks for the source map in more places, and prints a warning instead of failing the build if it cannot be found [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
+- (plugin-expo-eas-sourcemaps) The iOS build now explains how to set the API key when none is found [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
+- (plugin-expo-eas-sourcemaps) Fixed a dependency conflict when installing the plugin in an Expo SDK 58 project (`@expo/config` peer dependency is now `^58.0.0`) [#305](https://github.com/bugsnag/bugsnag-expo/pull/305)
+
 ## [58.0.1] - 2026-11-12
 
 ### Fixed
