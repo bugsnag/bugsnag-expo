@@ -4,15 +4,15 @@
 
 ### Added
 
-- (plugin-expo-eas-sourcemaps) Allow uploading Android development builds with `BUGSNAG_UPLOAD_DEVELOPMENT_BUILDS=true` [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
+- (plugin-expo-eas-sourcemaps) You can now upload source maps for Android development builds on EAS. Set `BUGSNAG_UPLOAD_DEVELOPMENT_BUILDS=true` in the build; development builds are still skipped by default [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
 
 ### Fixed
 
-- (plugin-expo-eas-sourcemaps) Use the app config version for Android source map uploads, so dynamic versions match the build [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
-- (plugin-expo-eas-sourcemaps) Read the iOS version from Xcode build settings first, fixing projects with app extensions [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
-- (plugin-expo-eas-sourcemaps) Search several locations for the iOS source map and skip with a warning if it is missing [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
-- (plugin-expo-eas-sourcemaps) Explain how to provide the API key when it is missing on iOS [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
-- (plugin-expo-eas-sourcemaps) Update the `@expo/config` peer dependency to `^58.0.0` [#305](https://github.com/bugsnag/bugsnag-expo/pull/305)
+- (plugin-expo-eas-sourcemaps) Android source maps are now uploaded with the correct app version when the version is set dynamically, for example from an environment variable [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
+- (plugin-expo-eas-sourcemaps) iOS source maps are now uploaded with the correct app version in projects that use app extensions [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
+- (plugin-expo-eas-sourcemaps) The iOS upload now looks for the source map in more places, and prints a warning instead of failing the build if it cannot be found [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
+- (plugin-expo-eas-sourcemaps) The iOS build now explains how to set the API key when none is found [#304](https://github.com/bugsnag/bugsnag-expo/pull/304)
+- (plugin-expo-eas-sourcemaps) Fixed a dependency conflict when installing the plugin in an Expo SDK 58 project (`@expo/config` peer dependency is now `^58.0.0`) [#305](https://github.com/bugsnag/bugsnag-expo/pull/305)
 
 ## [58.0.1] - 2026-11-12
 
