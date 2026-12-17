@@ -9,6 +9,7 @@
 - (plugin-expo-eas-sourcemaps) iOS uploads now read the app version from the Xcode build settings first, falling back to the built `Info.plist`, which fixes incorrect versions in projects with app extensions
 - (plugin-expo-eas-sourcemaps) iOS uploads now look for the source map in several locations and skip the upload with a warning, instead of failing the build, when it cannot be found
 - (plugin-expo-eas-sourcemaps) The iOS upload script now explains how to provide the API key when it is missing
+- (plugin-expo-eas-sourcemaps) Update the `@expo/config` peer dependency to `^58.0.0` so it matches Expo SDK 58 and no longer conflicts with it during install
 
 ## [58.0.1] - 2026-11-12
 

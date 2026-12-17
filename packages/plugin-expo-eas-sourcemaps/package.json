@@ -24,7 +24,7 @@
   },
   "peerDependencies": {
     "@bugsnag/cli": "^3.10.0",
-    "@expo/config": "~12.0.8"
+    "@expo/config": "^58.0.0"
   },
   "author": "Bugsnag",
   "license": "MIT"
