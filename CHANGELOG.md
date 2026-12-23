@@ -10,6 +10,7 @@
 - (plugin-expo-eas-sourcemaps) iOS uploads now look for the source map in several locations and skip the upload with a warning, instead of failing the build, when it cannot be found
 - (plugin-expo-eas-sourcemaps) The iOS upload script now explains how to provide the API key when it is missing
 - (plugin-expo-eas-sourcemaps) Update the `@expo/config` peer dependency to `^58.0.0` so it matches Expo SDK 58 and no longer conflicts with it during install
+- (plugin-expo-device) On Android the anonymous device ID is now stored under a Keystore key of its own. Before, it shared the app's default SecureStore key, and a failed Keystore lookup at app start could replace that key and make the app's own SecureStore items unreadable. Existing device IDs are kept [#307](https://github.com/bugsnag/bugsnag-expo/issues/307)
 
 ## [58.0.1] - 2026-11-12
 
