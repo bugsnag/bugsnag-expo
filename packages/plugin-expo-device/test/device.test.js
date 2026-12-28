@@ -433,6 +433,8 @@ describe('plugin: expo device', () => {
 
     expect(setItem).toHaveBeenCalledTimes(1)
     expect(setItem).toHaveBeenCalledWith('bugsnag-anonymous-id', expect.any(String), { keychainAccessible: 4, requireAuthentication: false })
+    expect(getItem.mock.calls[0][1]).not.toHaveProperty('keychainService')
+    expect(setItem.mock.calls[0][2]).not.toHaveProperty('keychainService')
 
     c._setDelivery(client => ({
       sendEvent: (payload) => {
@@ -642,5 +644,130 @@ describe('plugin: expo device', () => {
 
     }))
     c.notify(new Error('device testing'))
+  })
+})
+
+describe('plugin: expo device (android anonymous id storage)', () => {
+  const STORED_ID = 'c0123456789abcdef0123456789'
+  const LEGACY_ID = 'cfedcba9876543210fedcba9876'
+  const legacyOptions = { keychainAccessible: 4, requireAuthentication: false }
+  const ownOptions = { keychainAccessible: 4, requireAuthentication: false, keychainService: 'bugsnag' }
+
+  beforeEach(() => {
+    jest.resetModules()
+  })
+
+  // getItem returns the value stored for the given keychainService (or throws if it is an Error)
+  const setup = ({ own = null, legacy = null, setItem = jest.fn(), deleteItemAsync = jest.fn(() => Promise.resolve()) } = {}) => {
+    jest.doMock('expo-constants', () => ({ default: { expoConfig: {}, appOwnership: 'standalone' } }))
+    jest.doMock('expo-device', () => ({ manufacturer: 'Google', isDevice: true }))
+    jest.doMock('react-native', () => ({
+      Dimensions: { addEventListener: function () {}, get: () => ({ width: 768, height: 1024 }) },
+      Platform: { OS: 'android', Version: 31 }
+    }))
+    jest.doMock('react-native/package.json', () => ({ version: '0.80.0' }))
+    const getItem = jest.fn((key, options) => {
+      const value = options.keychainService === 'bugsnag' ? own : legacy
+      if (value instanceof Error) throw value
+      return value
+    })
+    jest.doMock('expo-secure-store', () => ({ getItem, setItem, deleteItemAsync, AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY: 4 }))
+
+    const plugin = require('..')
+    const logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() }
+    const client = new Client({ apiKey: 'api_key', logger, plugins: [plugin] })
+    return { client, getItem, setItem, deleteItemAsync }
+  }
+
+  const expectDeviceId = (client, expected, done) => {
+    client._setDelivery(() => ({
+      sendEvent: (payload) => {
+        const r = JSON.parse(JSON.stringify(payload))
+        expect(r.events[0].device.id).toBe(expected)
+        expect(r.events[0].user.id).toBe(expected)
+        done()
+      },
+      sendSession: () => {}
+    }))
+    client.notify(new Error('device testing'))
+  }
+
+  it('reads the id from its own keychain service and does not touch the default one', done => {
+    const { client, getItem, setItem, deleteItemAsync } = setup({ own: STORED_ID, legacy: LEGACY_ID })
+
+    expect(getItem).toHaveBeenCalledTimes(1)
+    expect(getItem).toHaveBeenCalledWith('bugsnag-anonymous-id', ownOptions)
+    expect(setItem).not.toHaveBeenCalled()
+    expect(deleteItemAsync).not.toHaveBeenCalled()
+    expectDeviceId(client, STORED_ID, done)
+  })
+
+  it('moves an id stored under the default keychain service to its own service', done => {
+    const { client, getItem, setItem, deleteItemAsync } = setup({ own: null, legacy: LEGACY_ID })
+
+    expect(getItem).toHaveBeenNthCalledWith(1, 'bugsnag-anonymous-id', ownOptions)
+    expect(getItem).toHaveBeenNthCalledWith(2, 'bugsnag-anonymous-id', legacyOptions)
+    expect(setItem).toHaveBeenCalledTimes(1)
+    expect(setItem).toHaveBeenCalledWith('bugsnag-anonymous-id', LEGACY_ID, ownOptions)
+    expect(deleteItemAsync).toHaveBeenCalledTimes(1)
+    expect(deleteItemAsync).toHaveBeenCalledWith('bugsnag-anonymous-id', legacyOptions)
+    expectDeviceId(client, LEGACY_ID, done)
+  })
+
+  it('never writes under the default keychain service when it generates a new id', done => {
+    const { client, getItem, setItem, deleteItemAsync } = setup({ own: null, legacy: null })
+
+    expect(getItem).toHaveBeenCalledTimes(2)
+    expect(setItem).toHaveBeenCalledTimes(1)
+    expect(setItem).toHaveBeenCalledWith('bugsnag-anonymous-id', expect.any(String), ownOptions)
+    expect(setItem.mock.calls[0][1]).not.toBe(LEGACY_ID)
+    expect(deleteItemAsync).not.toHaveBeenCalled()
+    expectDeviceId(client, setItem.mock.calls[0][1], done)
+  })
+
+  it('generates a new id if the id under the default keychain service is invalid', done => {
+    const { client, setItem, deleteItemAsync } = setup({ own: 'not a valid id', legacy: 'also not valid' })
+
+    expect(setItem).toHaveBeenCalledTimes(1)
+    expect(setItem).toHaveBeenCalledWith('bugsnag-anonymous-id', expect.any(String), ownOptions)
+    expect(deleteItemAsync).not.toHaveBeenCalled()
+    expectDeviceId(client, setItem.mock.calls[0][1], done)
+  })
+
+  it('moves the id from the default keychain service if the id under its own service is invalid', done => {
+    const { client, setItem, deleteItemAsync } = setup({ own: 'not a valid id', legacy: LEGACY_ID })
+
+    expect(setItem).toHaveBeenCalledTimes(1)
+    expect(setItem).toHaveBeenCalledWith('bugsnag-anonymous-id', LEGACY_ID, ownOptions)
+    expect(deleteItemAsync).toHaveBeenCalledWith('bugsnag-anonymous-id', legacyOptions)
+    expectDeviceId(client, LEGACY_ID, done)
+  })
+
+  it('generates a new id if both reads throw', done => {
+    const { client, setItem } = setup({ own: new Error('keystore'), legacy: new Error('keystore') })
+
+    const readWarnings = client._logger.warn.mock.calls.filter(([msg]) => msg === 'Bugsnag: failed to read anonymous device ID from SecureStore')
+    expect(readWarnings).toHaveLength(2)
+    expect(setItem).toHaveBeenCalledTimes(1)
+    expect(setItem).toHaveBeenCalledWith('bugsnag-anonymous-id', expect.any(String), ownOptions)
+    expectDeviceId(client, setItem.mock.calls[0][1], done)
+  })
+
+  it('keeps the old entry and uses the moved id for this run if writing it fails', done => {
+    const setItem = jest.fn(() => { throw new Error('keystore') })
+    const { client, deleteItemAsync } = setup({ own: null, legacy: LEGACY_ID, setItem })
+
+    expect(setItem).toHaveBeenCalledWith('bugsnag-anonymous-id', LEGACY_ID, ownOptions)
+    expect(deleteItemAsync).not.toHaveBeenCalled()
+    expectDeviceId(client, LEGACY_ID, done)
+  })
+
+  it('still uses the moved id if deleting the old entry fails', done => {
+    const deleteItemAsync = jest.fn(() => Promise.reject(new Error('delete failed')))
+    const { client, setItem } = setup({ own: null, legacy: LEGACY_ID, deleteItemAsync })
+
+    expect(setItem).toHaveBeenCalledWith('bugsnag-anonymous-id', LEGACY_ID, ownOptions)
+    expect(deleteItemAsync).toHaveBeenCalledTimes(1)
+    expectDeviceId(client, LEGACY_ID, done)
   })
 })
